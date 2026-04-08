@@ -1,0 +1,387 @@
+
+<style>
+  :root {
+    --bg: #f4f3f0; --surface: #ffffff; --surface2: #eeecea;
+    --text: #1a1a1a; --text2: #5f5e5a; --border: rgba(0,0,0,0.1);
+    --accent: #534AB7; --accent-light: #EEEDFE; --accent-text: #3C3489;
+    --success: #0F6E56; --amber: #BA7517; --amber-bg: #FAEEDA;
+    --danger: #993C1D; --danger-bg: #FAECE7;
+    --cell: #ffffff; --cell-border: rgba(0,0,0,0.09);
+  }
+  .dark {
+    --bg: #0e0e0d; --surface: #1a1a18; --surface2: #252522;
+    --text: #f0ede8; --text2: #888780; --border: rgba(255,255,255,0.11);
+    --accent: #9990e8; --accent-light: #26215C; --accent-text: #c5c0f5;
+    --success: #5DCAA5; --amber: #EF9F27; --amber-bg: #2e1e04;
+    --danger: #F0997B; --danger-bg: #3a1508;
+    --cell: #222220; --cell-border: rgba(255,255,255,0.09);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    transition: background 0.25s, color 0.25s;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* full-bleed wrapper */
+  .page {
+    width: 100%; min-height: 100vh;
+    background: var(--bg);
+    padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 3rem);
+    transition: background 0.25s;
+  }
+
+  /* ── Top bar ── */
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: clamp(1rem, 2.5vw, 1.75rem); }
+  .topbar h1 { font-size: clamp(18px, 2.2vw, 26px); font-weight: 500; }
+  .theme-btn {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: 20px; padding: 7px 16px;
+    font-size: clamp(12px, 1.2vw, 14px); color: var(--text2); cursor: pointer;
+    white-space: nowrap; flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .theme-btn:hover { background: var(--surface2); }
+
+  /* ── Main 2-col grid ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+  }
+  @media (min-width: 700px) {
+    .main-grid {
+      grid-template-columns: minmax(0,1fr) minmax(0,1.15fr);
+      align-items: start;
+    }
+    .left-col { position: sticky; top: 1.5rem; }
+  }
+
+  /* ── Card base ── */
+  .card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: clamp(12px, 1.5vw, 18px);
+    padding: clamp(1rem, 3vw, 1.75rem);
+    transition: background 0.25s, border-color 0.25s;
+  }
+
+  /* ── Timer ── */
+  .timer-card { text-align: center; }
+  .session-label { font-size: clamp(10px, 1vw, 12px); color: var(--text2); letter-spacing: 0.09em; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .timer-display {
+    font-size: clamp(48px, 10vw, 88px);
+    font-weight: 500; letter-spacing: -2px;
+    color: var(--text); font-variant-numeric: tabular-nums;
+    line-height: 1.05; margin-bottom: 0.35rem;
+  }
+  .timer-display.running { color: var(--accent); }
+  .timer-display.paused  { color: var(--amber); }
+  .status-badge { display: inline-block; font-size: 12px; padding: 3px 12px; border-radius: 20px; margin-bottom: clamp(0.75rem, 2vw, 1.5rem); }
+  .status-idle    { background: var(--surface2); color: var(--text2); }
+  .status-running { background: var(--accent-light); color: var(--accent-text); }
+  .status-paused  { background: var(--amber-bg); color: var(--amber); }
+
+  /* ── Controls ── */
+  .controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: clamp(8px,1.2vw,11px) clamp(14px,2vw,22px);
+    border-radius: 8px; border: 0.5px solid var(--border);
+    font-size: clamp(12px, 1.2vw, 14px); font-weight: 500;
+    cursor: pointer; background: var(--cell); color: var(--text);
+    transition: background 0.15s, transform 0.1s;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .btn:hover { background: var(--surface2); }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { opacity: 0.88; background: var(--accent); }
+  .btn-danger { border-color: var(--danger); color: var(--danger); background: transparent; }
+  .btn-danger:hover { background: var(--danger-bg); }
+  .btn:disabled { opacity: 0.28; cursor: not-allowed; pointer-events: none; }
+
+  .note-row { margin-top: 0.85rem; }
+  .note-input {
+    width: 100%; background: var(--cell); border: 0.5px solid var(--border);
+    border-radius: 8px; padding: 9px 13px;
+    font-size: clamp(12px,1.2vw,14px); color: var(--text);
+    transition: background 0.25s;
+  }
+  .note-input::placeholder { color: var(--text2); }
+
+  /* ── Stats ── */
+  .stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: clamp(0.6rem,1.5vw,1rem); }
+  .stat-card { background: var(--cell); border: 0.5px solid var(--border); border-radius: 10px; padding: clamp(0.55rem,1.2vw,0.85rem) clamp(0.65rem,1.2vw,1rem); transition: background 0.25s; }
+  .stat-label { font-size: clamp(10px,1vw,12px); color: var(--text2); margin-bottom: 3px; }
+  .stat-value  { font-size: clamp(16px,2.2vw,22px); font-weight: 500; color: var(--text); }
+
+  /* ── Right col ── */
+  .right-col { display: flex; flex-direction: column; gap: clamp(0.75rem,1.5vw,1.25rem); }
+
+  /* ── Calendar ── */
+  .cal-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 0.65rem; }
+  .cal-nav button {
+    background: var(--cell); border: 0.5px solid var(--border);
+    border-radius: 6px; padding: 4px 11px; color: var(--text2);
+    cursor: pointer; font-size: 16px; line-height: 1; touch-action: manipulation;
+  }
+  .cal-nav button:hover { background: var(--surface2); }
+  .cal-nav span { font-size: clamp(13px,1.3vw,15px); font-weight: 500; flex: 1; text-align: center; color: var(--text); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: clamp(2px,0.4vw,5px); }
+  .cal-day-name { text-align: center; font-size: clamp(9px,0.9vw,11px); color: var(--text2); padding: 3px 0; }
+  .cal-cell {
+    aspect-ratio: 1; border-radius: 5px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: clamp(10px,1.1vw,13px); cursor: pointer;
+    background: var(--cell); border: 0.5px solid var(--cell-border);
+    transition: border-color 0.1s, background 0.15s;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .cal-cell:hover { border-color: var(--accent) !important; }
+  .cal-cell.today { border-color: var(--accent) !important; }
+  .cal-cell.today .cal-num { color: var(--accent); font-weight: 500; }
+  .cal-cell.has-data { background: var(--accent-light); border-color: var(--accent-text) !important; }
+  .cal-cell.has-data .cal-num { color: var(--accent-text); font-weight: 500; }
+  .cal-cell.empty { background: transparent; border-color: transparent !important; cursor: default; }
+  .cal-cell.selected { border: 1.5px solid var(--accent) !important; }
+  .cal-num { color: var(--text); line-height: 1; }
+  .cal-dot  { width: 3px; height: 3px; border-radius: 50%; background: var(--accent); margin-top: 2px; }
+  .cal-mins { font-size: clamp(7px,0.75vw,9px); color: var(--accent-text); line-height: 1; margin-top: 1px; }
+
+  /* ── Day detail ── */
+  .day-detail h3 { font-size: clamp(12px,1.2vw,14px); font-weight: 500; margin-bottom: 0.6rem; color: var(--text); }
+  .time-bar { height: 5px; border-radius: 3px; background: var(--surface2); margin-bottom: 0.4rem; overflow: hidden; }
+  .time-bar-fill { height: 100%; border-radius: 3px; background: var(--accent); }
+
+  /* ── Records ── */
+  .records-section { background: var(--surface); border: 0.5px solid var(--border); border-radius: clamp(12px,1.5vw,18px); overflow: hidden; transition: background 0.25s; }
+  .records-header { padding: clamp(0.6rem,1.2vw,0.85rem) clamp(0.75rem,1.5vw,1.1rem); border-bottom: 0.5px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .records-header span { font-size: clamp(12px,1.2vw,14px); font-weight: 500; color: var(--text); }
+  .export-btn { font-size: 12px; background: var(--cell); border: 0.5px solid var(--border); border-radius: 6px; padding: 5px 12px; color: var(--text2); cursor: pointer; white-space: nowrap; transition: background 0.15s; }
+  .export-btn:hover { background: var(--surface2); }
+  .record-item { padding: clamp(0.55rem,1.1vw,0.8rem) clamp(0.75rem,1.5vw,1.1rem); border-bottom: 0.5px solid var(--border); display: grid; grid-template-columns: 8px 1fr auto; gap: 10px; align-items: center; }
+  .record-item:last-child { border-bottom: none; }
+  .rec-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .rec-title { font-size: clamp(12px,1.2vw,13px); font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec-meta  { font-size: clamp(10px,1vw,11px); color: var(--text2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec-dur   { font-size: clamp(12px,1.2vw,13px); font-weight: 500; color: var(--accent); white-space: nowrap; }
+  .empty-state { padding: 2rem; text-align: center; color: var(--text2); font-size: 13px; }
+
+  /* ── Mobile overrides ── */
+  @media (max-width: 420px) {
+    .controls { flex-direction: column; align-items: stretch; }
+    .btn { width: 100%; padding: 13px 16px; font-size: 15px; text-align: center; }
+    .stats-row { gap: 6px; }
+  }
+</style>
+
+<div class="page dark" id="page">
+  <h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Study timer with session tracking and calendar view</h2>
+
+  <div class="topbar">
+    <h1>Study timer</h1>
+    <button class="theme-btn" id="themeBtn">☀️ Light mode</button>
+  </div>
+
+  <div class="main-grid">
+    <!-- LEFT -->
+    <div class="left-col">
+      <div class="card timer-card">
+        <div class="session-label">Current session</div>
+        <div class="timer-display" id="timerDisplay">00:00:00</div>
+        <div class="status-badge status-idle" id="statusBadge">Idle</div>
+        <div class="controls">
+          <button class="btn btn-primary" id="startBtn">Start</button>
+          <button class="btn" id="pauseBtn" disabled>Pause</button>
+          <button class="btn" id="resumeBtn" disabled style="display:none">Resume</button>
+          <button class="btn" id="lapBtn" disabled>Lap</button>
+          <button class="btn btn-danger" id="stopBtn" disabled>Stop &amp; save</button>
+          <button class="btn" id="resetBtn" disabled>Reset</button>
+        </div>
+        <div class="note-row">
+          <input class="note-input" id="noteInput" placeholder="Session note (optional)..." />
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Today</div><div class="stat-value" id="statToday">—</div></div>
+        <div class="stat-card"><div class="stat-label">This week</div><div class="stat-value" id="statWeek">—</div></div>
+        <div class="stat-card"><div class="stat-label">Sessions</div><div class="stat-value" id="statSessions">0</div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-col">
+      <div class="card">
+        <div class="cal-nav">
+          <button id="prevMonth">&#8249;</button>
+          <span id="calTitle"></span>
+          <button id="nextMonth">&#8250;</button>
+        </div>
+        <div class="cal-grid" id="calGrid
+        "></div>
+      </div>
+
+      <div id="dayDetailWrap" style="display:none">
+        <div class="card">
+          <div class="day-detail" id="dayDetailInner"></div>
+        </div>
+      </div>
+
+      <div class="records-section">
+        <div class="records-header">
+          <span id="recordsTitle">All sessions</span>
+          <button class="export-btn" id="exportBtn">Export CSV</button>
+        </div>
+        <div id="recordsList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_KEY = 'study_sessions_v2';
+let sessions = [];
+try { sessions = JSON.parse(localStorage.getItem(DB_KEY)||'[]'); } catch(e){}
+function save(){ try{ localStorage.setItem(DB_KEY, JSON.stringify(sessions)); }catch(e){} }
+
+let elapsed=0, startTime=null, timerInterval=null, state='idle';
+let isDark=true, calYear, calMonth, selectedDate=null;
+const n=new Date(); calYear=n.getFullYear(); calMonth=n.getMonth();
+
+const page        = document.getElementById('page');
+const timerDisplay= document.getElementById('timerDisplay');
+const statusBadge = document.getElementById('statusBadge');
+const startBtn    = document.getElementById('startBtn');
+const pauseBtn    = document.getElementById('pauseBtn');
+const resumeBtn   = document.getElementById('resumeBtn');
+const lapBtn      = document.getElementById('lapBtn');
+const stopBtn     = document.getElementById('stopBtn');
+const resetBtn    = document.getElementById('resetBtn');
+const noteInput   = document.getElementById('noteInput');
+
+function p(v){ return String(v).padStart(2,'0'); }
+function fmtTime(s){ return p(Math.floor(s/3600))+':'+p(Math.floor((s%3600)/60))+':'+p(s%60); }
+function fmtDur(s){ const h=Math.floor(s/3600),m=Math.floor((s%3600)/60); return h>0?h+'h '+m+'m':m+'m '+(s%60)+'s'; }
+function fmtDate(d){ return new Date(d).toLocaleDateString('en-IN',{weekday:'short',month:'short',day:'numeric'}); }
+function fmtClock(d){ return new Date(d).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); }
+function dateKey(iso){ return iso.slice(0,10); }
+
+function tick(){ elapsed=Math.floor((Date.now()-startTime)/1000); timerDisplay.textContent=fmtTime(elapsed); }
+
+function setState(s){
+  state=s;
+  timerDisplay.className='timer-display '+(s==='running'?'running':s==='paused'?'paused':'');
+  statusBadge.className='status-badge status-'+s;
+  statusBadge.textContent=s.charAt(0).toUpperCase()+s.slice(1);
+  startBtn.disabled=s!=='idle';
+  pauseBtn.disabled=s!=='running'; pauseBtn.style.display=s!=='paused'?'':'none';
+  resumeBtn.disabled=s!=='paused'; resumeBtn.style.display=s==='paused'?'':'none';
+  lapBtn.disabled=s!=='running';
+  stopBtn.disabled=s==='idle';
+  resetBtn.disabled=s==='idle';
+}
+
+startBtn.onclick=()=>{ elapsed=0; startTime=Date.now(); timerInterval=setInterval(tick,500); setState('running'); };
+pauseBtn.onclick=()=>{ clearInterval(timerInterval); setState('paused'); };
+resumeBtn.onclick=()=>{ startTime=Date.now()-elapsed*1000; timerInterval=setInterval(tick,500); setState('running'); };
+lapBtn.onclick=()=>{
+  sessions.push({id:Date.now(),date:new Date().toISOString(),duration:elapsed,note:noteInput.value||'Lap',type:'lap',startTime:new Date(startTime).toISOString()});
+  save(); updateAll();
+};
+stopBtn.onclick=()=>{
+  clearInterval(timerInterval);
+  if(elapsed>0){
+    sessions.push({id:Date.now(),date:new Date().toISOString(),duration:elapsed,note:noteInput.value||'Study session',type:'session',startTime:new Date(startTime).toISOString()});
+    save(); updateAll(); noteInput.value='';
+  }
+  elapsed=0; timerDisplay.textContent='00:00:00'; setState('idle');
+};
+resetBtn.onclick=()=>{ clearInterval(timerInterval); elapsed=0; timerDisplay.textContent='00:00:00'; setState('idle'); };
+
+function getByDate(){
+  const map={};
+  sessions.forEach(s=>{ const k=dateKey(s.date); if(!map[k]) map[k]={total:0,sessions:[]}; map[k].total+=s.duration; map[k].sessions.push(s); });
+  return map;
+}
+
+function updateStats(){
+  const bd=getByDate(), today=dateKey(new Date().toISOString());
+  document.getElementById('statToday').textContent=fmtDur(bd[today]?.total||0);
+  const ws=new Date(); ws.setDate(ws.getDate()-ws.getDay()); let wt=0;
+  Object.entries(bd).forEach(([k,v])=>{ if(new Date(k)>=ws) wt+=v.total; });
+  document.getElementById('statWeek').textContent=fmtDur(wt);
+  document.getElementById('statSessions').textContent=sessions.filter(s=>s.type!=='lap').length;
+}
+
+function buildCalendar(){
+  const bd=getByDate(), grid=document.getElementById('calGrid');
+  grid.innerHTML='';
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calTitle').textContent=months[calMonth]+' '+calYear;
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>{ const el=document.createElement('div'); el.className='cal-day-name'; el.textContent=d; grid.appendChild(el); });
+  const first=new Date(calYear,calMonth,1).getDay(), days=new Date(calYear,calMonth+1,0).getDate();
+  const todayStr=dateKey(new Date().toISOString());
+  for(let i=0;i<first;i++){ const el=document.createElement('div'); el.className='cal-cell empty'; grid.appendChild(el); }
+  for(let d=1;d<=days;d++){
+    const el=document.createElement('div'); el.className='cal-cell';
+    const k=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const num=document.createElement('div'); num.className='cal-num'; num.textContent=d; el.appendChild(num);
+    if(bd[k]){
+      el.classList.add('has-data');
+      const dot=document.createElement('div'); dot.className='cal-dot'; el.appendChild(dot);
+      const m=document.createElement('div'); m.className='cal-mins'; m.textContent=Math.round(bd[k].total/60)+'m'; el.appendChild(m);
+    }
+    if(k===todayStr) el.classList.add('today');
+    if(k===selectedDate) el.classList.add('selected');
+    el.onclick=()=>{ selectedDate=k; buildCalendar(); showDayDetail(k); buildRecords(k); };
+    grid.appendChild(el);
+  }
+}
+
+function showDayDetail(k){
+  const bd=getByDate(), wrap=document.getElementById('dayDetailWrap'), inner=document.getElementById('dayDetailInner'), data=bd[k];
+  if(!data){ wrap.style.display='none'; document.getElementById('recordsTitle').textContent='All sessions'; buildRecords(null); return; }
+  wrap.style.display='';
+  const maxSec=Math.max(...Object.values(bd).map(v=>v.total));
+  const pct=Math.min(100,(data.total/maxSec*100)).toFixed(0);
+  inner.innerHTML=`<h3>${fmtDate(k+'T12:00:00')} — ${fmtDur(data.total)} studied</h3>
+    <div class="time-bar"><div class="time-bar-fill" style="width:${pct}%"></div></div>
+    <div style="font-size:12px;color:var(--text2)">${data.sessions.length} session${data.sessions.length!==1?'s':''} recorded</div>`;
+  document.getElementById('recordsTitle').textContent='Sessions on '+fmtDate(k+'T12:00:00');
+}
+
+function buildRecords(filterDate){
+  const list=document.getElementById('recordsList');
+  let filtered=filterDate?sessions.filter(s=>dateKey(s.date)===filterDate):[...sessions].reverse();
+  if(!filtered.length){ list.innerHTML='<div class="empty-state">No sessions recorded yet</div>'; return; }
+  if(!filterDate) filtered=filtered.slice(0,20);
+  list.innerHTML=filtered.map(s=>`
+    <div class="record-item">
+      <div class="rec-dot" style="background:${s.type==='lap'?'var(--amber)':'var(--success)'}"></div>
+      <div><div class="rec-title">${s.note||'Study session'}</div><div class="rec-meta">${fmtDate(s.date)} &bull; ${fmtClock(s.startTime)} – ${fmtClock(s.date)}</div></div>
+      <div class="rec-dur">${fmtDur(s.duration)}</div>
+    </div>`).join('');
+}
+
+function updateAll(){ updateStats(); buildCalendar(); if(selectedDate){showDayDetail(selectedDate);buildRecords(selectedDate);}else buildRecords(null); }
+
+document.getElementById('prevMonth').onclick=()=>{ calMonth--; if(calMonth<0){calMonth=11;calYear--;} buildCalendar(); };
+document.getElementById('nextMonth').onclick=()=>{ calMonth++; if(calMonth>11){calMonth=0;calYear++;} buildCalendar(); };
+
+document.getElementById('themeBtn').onclick=()=>{
+  isDark=!isDark;
+  page.classList.toggle('dark', isDark);
+  document.getElementById('themeBtn').textContent=isDark?'☀️ Light mode':'🌙 Dark mode';
+};
+
+document.getElementById('exportBtn').onclick=()=>{
+  const rows=[['id','date','start_time','duration_seconds','duration_hms','note','type']];
+  sessions.forEach(s=>rows.push([s.id,s.date,s.startTime,s.duration,fmtTime(s.duration),s.note,s.type]));
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='study_sessions.csv'; a.click();
+};
+
+setState('idle'); updateAll();
+</script>
